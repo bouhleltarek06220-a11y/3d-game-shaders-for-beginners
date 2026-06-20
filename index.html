@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AMAVYA — L'intelligence artificielle qui transforme votre relation client</title>
+  <meta name="description" content="AMAVYA est la plateforme d'intelligence artificielle qui automatise vos échanges, qualifie vos prospects et améliore votre suivi commercial. Une relation client augmentée, fluide et premium." />
+  <meta name="theme-color" content="#eaf3fb" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AMAVYA — L'IA qui transforme votre relation client" />
+  <meta property="og:description" content="Automatisez vos échanges, qualifiez vos prospects et améliorez votre suivi commercial avec une IA premium." />
+  <meta property="og:locale" content="fr_FR" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-1: #eaf3fb;
+      --bg-2: #f6fbff;
+      --bg-3: #dceaf8;
+      --ink: #0c2a47;
+      --ink-soft: #3a5774;
+      --ink-mute: #6883a0;
+      --cyan: #16b6e6;
+      --cyan-deep: #0a8fc4;
+      --blue: #2f6df0;
+      --white: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.55);
+      --glass-brd: rgba(255, 255, 255, 0.75);
+      --glass-shadow: 0 22px 60px -18px rgba(18, 64, 110, 0.35);
+      --radius: 22px;
+      --maxw: 1180px;
+      --grad-accent: linear-gradient(120deg, #16b6e6 0%, #2f6df0 100%);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 800px at 78% -8%, #ffffff 0%, rgba(255,255,255,0) 55%),
+        radial-gradient(1100px 900px at 12% 8%, #e2f0fd 0%, rgba(226,240,253,0) 60%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 38%, var(--bg-3) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3 { font-family: 'Sora', 'Inter', sans-serif; line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== 3D background canvas ===== */
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Soft vignette / depth haze layered above the canvas, below content */
+    .depth-haze {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(70% 55% at 50% 42%, rgba(255,255,255,0) 40%, rgba(220,234,248,0.35) 100%);
+    }
+
+    /* ===== Layout ===== */
+    .page { position: relative; z-index: 2; }
+
+    .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+    /* ===== Header ===== */
+    header.nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: var(--maxw);
+      margin: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.45);
+      border: 1px solid rgba(255,255,255,0.6);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: 0 10px 30px -16px rgba(18,64,110,0.4);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-family: 'Sora', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.04em; }
+    .brand .dot {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--grad-accent);
+      box-shadow: 0 6px 18px -4px rgba(22,182,230,0.7);
+      position: relative;
+    }
+    .brand .dot::after{
+      content:""; position:absolute; inset:7px; border-radius:5px;
+      background: rgba(255,255,255,0.85);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { font-size: 14.5px; font-weight: 500; color: var(--ink-soft); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      font-weight: 600; font-size: 15px;
+      padding: 12px 22px; border-radius: 999px;
+      cursor: pointer; border: none;
+      transition: transform 0.25s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s, background 0.25s;
+      will-change: transform;
+    }
+    .btn-primary {
+      color: #fff;
+      background: var(--grad-accent);
+      box-shadow: 0 14px 34px -10px rgba(22,130,210,0.65);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 42px -10px rgba(22,130,210,0.8); }
+    .btn-ghost {
+      color: var(--ink);
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(255,255,255,0.8);
+      backdrop-filter: blur(8px);
+    }
+    .btn-ghost:hover { transform: translateY(-2px); background: rgba(255,255,255,0.8); }
+    .btn:focus-visible, a:focus-visible { outline: 3px solid rgba(47,109,240,0.55); outline-offset: 3px; }
+
+    .nav-cta { display: flex; align-items: center; gap: 12px; }
+
+    .menu-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+    .menu-toggle span { display:block; width:24px; height:2px; background: var(--ink); margin:5px 0; border-radius:2px; transition:.3s; }
+
+    /* ===== Hero ===== */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 130px 0 80px;
+      position: relative;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 30px; align-items: center; width: 100%; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--cyan-deep);
+      padding: 8px 15px; border-radius: 999px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(22,182,230,0.25);
+      backdrop-filter: blur(8px);
+    }
+    .eyebrow .pulse { width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 0 0 rgba(22,182,230,.6); animation: pulse 2.2s infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(22,182,230,.55);} 70%{box-shadow:0 0 0 12px rgba(22,182,230,0);} 100%{box-shadow:0 0 0 0 rgba(22,182,230,0);} }
+
+    .hero h1 { font-size: clamp(38px, 5.4vw, 66px); font-weight: 800; margin: 22px 0 0; }
+    .hero h1 .accent { background: var(--grad-accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p.lead { font-size: clamp(16px, 1.4vw, 19px); color: var(--ink-soft); max-width: 540px; margin: 22px 0 0; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+
+    .hero-trust { display: flex; gap: 26px; margin-top: 40px; flex-wrap: wrap; }
+    .hero-trust .item { display:flex; flex-direction:column; }
+    .hero-trust .num { font-family:'Sora',sans-serif; font-weight: 800; font-size: 26px; color: var(--ink); }
+    .hero-trust .lbl { font-size: 13px; color: var(--ink-mute); }
+
+    /* Hero right: floating glass panel that complements the 3D hands */
+    .hero-visual { position: relative; min-height: 420px; }
+    .hero-panel {
+      position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+      width: min(360px, 92%);
+    }
+
+    /* ===== Glass cards ===== */
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-brd);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* ===== Sections ===== */
+    section { position: relative; padding: 96px 0; }
+    .section-head { max-width: 680px; margin: 0 auto 56px; text-align: center; }
+    .section-head .kicker { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan-deep); }
+    .section-head h2 { font-size: clamp(28px, 3.4vw, 44px); font-weight: 800; margin: 14px 0 0; }
+    .section-head p { color: var(--ink-soft); font-size: 17px; margin: 16px 0 0; }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(40px) perspective(1200px) rotateX(6deg); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
+    .reveal.in { opacity: 1; transform: translateY(0) perspective(1200px) rotateX(0); }
+
+    /* Feature grid -> 3D tilt cards */
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; perspective: 1400px; }
+    .card {
+      padding: 30px;
+      transform-style: preserve-3d;
+      transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+      will-change: transform;
+    }
+    .card .ico {
+      width: 54px; height: 54px; border-radius: 15px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(22,182,230,.18), rgba(47,109,240,.18));
+      border: 1px solid rgba(255,255,255,.7);
+      margin-bottom: 18px;
+      transform: translateZ(40px);
+    }
+    .card .ico svg { width: 26px; height: 26px; stroke: var(--cyan-deep); fill: none; stroke-width: 1.8; }
+    .card h3 { font-size: 20px; font-weight: 700; transform: translateZ(28px); }
+    .card p { color: var(--ink-soft); font-size: 15px; margin-top: 10px; transform: translateZ(16px); }
+
+    /* Split feature rows */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .split.rev .txt { order: 2; }
+    .split .txt h3 { font-size: clamp(24px,2.6vw,34px); font-weight:800; }
+    .split .txt p { color: var(--ink-soft); margin-top: 16px; font-size: 16.5px; }
+    .feature-list { list-style:none; padding:0; margin: 24px 0 0; display:flex; flex-direction:column; gap:14px; }
+    .feature-list li { display:flex; gap:12px; align-items:flex-start; font-size:15.5px; color:var(--ink-soft); }
+    .feature-list .chk { flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:var(--grad-accent); display:grid; place-items:center; box-shadow:0 6px 14px -4px rgba(22,130,210,.6); }
+    .feature-list .chk svg { width:13px; height:13px; stroke:#fff; stroke-width:3; fill:none; }
+
+    .visual-card { padding: 28px; min-height: 320px; display:flex; flex-direction:column; gap:16px; }
+
+    /* Mini fake CRM/chat UI inside glass */
+    .ui-row { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.6); border:1px solid rgba(255,255,255,.7); }
+    .avatar { width:38px; height:38px; border-radius:50%; background:var(--grad-accent); flex:0 0 auto; display:grid; place-items:center; color:#fff; font-weight:700; font-size:14px; }
+    .ui-row .meta { flex:1; min-width:0; }
+    .ui-row .meta .t { font-weight:600; font-size:14px; }
+    .ui-row .meta .s { font-size:12.5px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tag { font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:999px; }
+    .tag.hot { background:rgba(255,107,107,.15); color:#d6483f; }
+    .tag.warm { background:rgba(255,176,32,.18); color:#b9760a; }
+    .tag.ok { background:rgba(34,197,94,.16); color:#168a44; }
+    .bar { height:8px; border-radius:999px; background:rgba(13,42,71,.08); overflow:hidden; }
+    .bar > i { display:block; height:100%; border-radius:999px; background:var(--grad-accent); }
+
+    /* Stats / benefits */
+    .stats { display:grid; grid-template-columns: repeat(4,1fr); gap:24px; }
+    .stat { padding: 30px; text-align:center; }
+    .stat .num { font-family:'Sora',sans-serif; font-weight:800; font-size: clamp(32px,3.4vw,46px); background:var(--grad-accent); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .stat .lbl { color:var(--ink-soft); font-size:14.5px; margin-top:8px; }
+
+    /* Final CTA */
+    .cta-final { text-align:center; padding: 64px 32px; max-width: 920px; margin: 0 auto; }
+    .cta-final h2 { font-size: clamp(30px,4vw,52px); font-weight:800; }
+    .cta-final p { color:var(--ink-soft); font-size:18px; margin: 18px auto 0; max-width: 560px; }
+    .cta-final .hero-actions { justify-content:center; }
+
+    /* Footer */
+    footer { position:relative; z-index:2; padding: 60px 0 40px; color:var(--ink-soft); }
+    .foot-grid { display:flex; justify-content:space-between; gap:30px; flex-wrap:wrap; align-items:flex-start; }
+    .foot-links { display:flex; gap:48px; flex-wrap:wrap; }
+    .foot-col h4 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink); margin-bottom:14px; }
+    .foot-col a { display:block; font-size:14.5px; color:var(--ink-mute); margin-bottom:9px; }
+    .foot-col a:hover { color:var(--ink); }
+    .foot-bottom { margin-top:40px; padding-top:24px; border-top:1px solid rgba(13,42,71,.1); font-size:13.5px; color:var(--ink-mute); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+
+    /* ===== WebGL fallback ===== */
+    .no-webgl #scene { display:none; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+      .hero-visual { min-height: 300px; order: -1; }
+      .hero-panel { position: relative; top:0; transform:none; margin: 0 auto; right:auto; }
+      .split { grid-template-columns: 1fr; gap: 28px; }
+      .split.rev .txt { order: 0; }
+      .cards { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .nav-links { display:none; }
+      .nav-links.open {
+        display:flex; flex-direction:column; position:absolute; top:74px; right:24px;
+        background:rgba(255,255,255,.92); padding:18px 22px; border-radius:16px; gap:16px;
+        box-shadow: var(--glass-shadow); backdrop-filter: blur(12px);
+      }
+      .menu-toggle { display:block; }
+      .nav-cta .btn-ghost { display:none; }
+    }
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .hero { padding-top: 110px; }
+      .wrap { padding: 0 18px; }
+    }
+
+    /* ===== Reduced motion ===== */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { transition: opacity .4s ease; transform: none; }
+      .reveal.in { transform: none; }
+      .eyebrow .pulse { animation: none; }
+      * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D immersive scene -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="depth-haze" aria-hidden="true"></div>
+
+  <div class="page">
+    <!-- ===== Header ===== -->
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="AMAVYA, accueil">
+          <span class="dot" aria-hidden="true"></span> AMAVYA
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="Navigation principale">
+          <a href="#parcours">Parcours</a>
+          <a href="#priorites">Priorités</a>
+          <a href="#interface">Interface</a>
+          <a href="#confiance">Confiance</a>
+          <a href="#benefices">Bénéfices</a>
+        </nav>
+        <div class="nav-cta">
+          <a class="btn btn-ghost" href="#interface">Voir la plateforme</a>
+          <a class="btn btn-primary" href="#contact">Demander une démo</a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ===== HERO ===== -->
+      <section class="hero" id="hero">
+        <div class="wrap">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <span class="eyebrow"><span class="pulse" aria-hidden="true"></span> Intelligence artificielle &middot; Relation client</span>
+              <h1>L'IA qui transforme votre <span class="accent">relation client</span>.</h1>
+              <p class="lead">
+                AMAVYA automatise vos échanges, qualifie vos prospects et fluidifie votre suivi commercial.
+                Une expérience client augmentée, où l'humain et la technologie avancent ensemble.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="#contact">
+                  Demander une démo
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a class="btn btn-ghost" href="#parcours">Découvrir AMAVYA</a>
+              </div>
+              <div class="hero-trust">
+                <div class="item"><span class="num">+38%</span><span class="lbl">de prospects qualifiés</span></div>
+                <div class="item"><span class="num">−60%</span><span class="lbl">de temps de réponse</span></div>
+                <div class="item"><span class="num">24/7</span><span class="lbl">de disponibilité</span></div>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="glass hero-panel" data-tilt>
+                <div class="visual-card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <strong style="font-family:'Sora',sans-serif;font-size:15px;">Assistant AMAVYA</strong>
+                    <span class="tag ok">En ligne</span>
+                  </div>
+                  <div class="ui-row">
+                    <div class="avatar">CL</div>
+                    <div class="meta"><div class="t">Claire Lemoine</div><div class="s">Intéressée par l'offre Pro · score 92</div></div>
+                    <span class="tag hot">Prioritaire</span>
+                  </div>
+                  <div class="ui-row" style="align-items:flex-start;">
+                    <div class="avatar" style="background:linear-gradient(135deg,#0c2a47,#2f6df0);">IA</div>
+                    <div class="meta"><div class="t">Réponse automatique</div><div class="s" style="white-space:normal;">« Bonjour Claire, je vous propose un créneau demain à 14h pour votre démo. »</div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-mute);margin-bottom:6px;">
+                      <span>Qualification du lead</span><span>92%</span>
+                    </div>
+                    <div class="bar"><i style="width:92%"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== A. PARCOURS CLIENT FLUIDE ===== -->
+      <section id="parcours">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker">Parcours client fluide</span>
+            <h2>Chaque échange, au bon moment</h2>
+            <p>AMAVYA orchestre l'ensemble du parcours, de la première question au suivi après-vente, sans jamais perdre le fil de la conversation.</p>
+          </div>
+          <div class="split reveal">
+            <div class="txt">
+              <h3>Une conversation continue, jamais rompue</h3>
+              <p>Vos clients passent du chat à l'e-mail, du site au téléphone : AMAVYA conserve le contexte et reprend exactement là où vous en étiez.</p>
+              <ul class="feature-list">
+                <li><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Mémoire conversationnelle sur tous les canaux</li>
+                <li><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Réponses instantanées, 24h/24, dans votre ton</li>
+                <li><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Transmission fluide à l'équipe humaine quand c'est utile</li>
+              </ul>
+            </div>
+            <div class="glass visual-card" data-tilt>
+              <div class="ui-row"><div class="avatar">SF</div><div class="meta"><div class="t">Site web</div><div class="s">« Quels sont vos tarifs ? »</div></div><span class="tag warm">Nouveau</span></div>
+              <div class="ui-row"><div class="avatar" style="background:linear-gradient(135deg,#16b6e6,#0a8fc4);">@</div><div class="meta"><div class="t">E-mail</div><div class="s">Reprise du contexte automatique</div></div><span class="tag ok">Lié</span></div>
+              <div class="ui-row"><div class="avatar" style="background:linear-gradient(135deg,#0c2a47,#2f6df0);">☎</div><div class="meta"><div class="t">Appel</div><div class="s">Historique complet affiché au conseiller</div></div><span class="tag ok">Suivi</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== B. PRIORITÉS CLAIRES ===== -->
+      <section id="priorites">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker">Priorités claires</span>
+            <h2>Vos commerciaux savent où agir</h2>
+            <p>AMAVYA qualifie, note et hiérarchise vos prospects en temps réel pour concentrer votre énergie là où elle compte vraiment.</p>
+          </div>
+          <div class="cards">
+            <div class="glass card reveal" data-tilt>
+              <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12l4-4 4 4 4-6 6 8"/></svg></div>
+              <h3>Scoring intelligent</h3>
+              <p>Chaque lead reçoit un score de maturité fondé sur ses signaux d'intérêt réels, mis à jour en continu.</p>
+            </div>
+            <div class="glass card reveal" data-tilt>
+              <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg></div>
+              <h3>Tri automatique</h3>
+              <p>Les demandes urgentes remontent en tête de file, les relances s'organisent toutes seules.</p>
+            </div>
+            <div class="glass card reveal" data-tilt>
+              <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <h3>Actions au bon moment</h3>
+              <p>AMAVYA suggère la prochaine action idéale et le moment opportun pour recontacter.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== C. INTERFACE CLAIRE ET PREMIUM ===== -->
+      <section id="interface">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker">Interface claire et premium</span>
+            <h2>Une console pensée pour la décision</h2>
+            <p>Tout ce qui compte, lisible d'un coup d'œil. Sans surcharge, sans friction, dans une interface élégante.</p>
+          </div>
+          <div class="split rev reveal">
+            <div class="txt">
+              <h3>La clarté comme principe de design</h3>
+              <p>Visualisez votre pipeline, vos conversations et vos priorités dans une interface aérée qui met l'information juste en avant.</p>
+              <ul class="feature-list">
+                <li><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Tableau de bord temps réel, sans jargon</li>
+                <li><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Vues personnalisables par équipe et par rôle</li>
+                <li><span class="chk"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span> Accessible, rapide, agréable au quotidien</li>
+              </ul>
+            </div>
+            <div class="glass visual-card" data-tilt>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-family:'Sora',sans-serif;font-size:15px;">Pipeline commercial</strong>
+                <span class="tag ok">Live</span>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-mute);margin-bottom:6px;"><span>Prospection</span><span>128</span></div>
+                <div class="bar"><i style="width:78%"></i></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-mute);margin-bottom:6px;"><span>Qualification</span><span>54</span></div>
+                <div class="bar"><i style="width:52%"></i></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-mute);margin-bottom:6px;"><span>Négociation</span><span>21</span></div>
+                <div class="bar"><i style="width:34%"></i></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-mute);margin-bottom:6px;"><span>Signé</span><span>12</span></div>
+                <div class="bar"><i style="width:22%"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== D. COHÉRENCE ET CONFIANCE ===== -->
+      <section id="confiance">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker">Cohérence et confiance</span>
+            <h2>Une IA en qui vos clients ont confiance</h2>
+            <p>Des réponses fiables, un discours cohérent et un cadre maîtrisé : AMAVYA renforce votre image de marque à chaque interaction.</p>
+          </div>
+          <div class="cards">
+            <div class="glass card reveal" data-tilt>
+              <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+              <h3>Sécurité &amp; conformité</h3>
+              <p>Vos données sont hébergées et traitées dans un cadre rigoureux, conforme aux exigences européennes.</p>
+            </div>
+            <div class="glass card reveal" data-tilt>
+              <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+              <h3>Discours maîtrisé</h3>
+              <p>L'IA s'appuie sur vos contenus validés. Pas d'improvisation : un message cohérent partout.</p>
+            </div>
+            <div class="glass card reveal" data-tilt>
+              <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+              <h3>Supervision humaine</h3>
+              <p>Vos équipes gardent la main : validation, reprise et contrôle restent toujours possibles.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== E. BÉNÉFICES CONCRETS ===== -->
+      <section id="benefices">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker">Bénéfices concrets</span>
+            <h2>Des résultats que vous mesurez</h2>
+            <p>AMAVYA n'est pas une promesse abstraite : c'est un impact tangible sur votre performance commerciale.</p>
+          </div>
+          <div class="stats">
+            <div class="glass stat reveal" data-tilt><div class="num" data-count="38" data-suffix="%">0%</div><div class="lbl">de prospects qualifiés en plus</div></div>
+            <div class="glass stat reveal" data-tilt><div class="num" data-count="60" data-suffix="%">0%</div><div class="lbl">de temps de réponse en moins</div></div>
+            <div class="glass stat reveal" data-tilt><div class="num" data-count="3" data-suffix="x">0x</div><div class="lbl">plus de rendez-vous obtenus</div></div>
+            <div class="glass stat reveal" data-tilt><div class="num" data-count="24" data-suffix="/7">0</div><div class="lbl">disponibilité continue</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== F. CONCLUSION / CTA FINAL ===== -->
+      <section id="contact">
+        <div class="wrap">
+          <div class="glass cta-final reveal" data-tilt>
+            <h2>Donnez à votre relation client une longueur d'avance</h2>
+            <p>Découvrez en quelques minutes ce qu'AMAVYA peut changer pour vos équipes commerciales.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="mailto:contact@amavya.ai?subject=Demande%20de%20d%C3%A9mo%20AMAVYA">
+                Demander une démo
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-ghost" href="#parcours">Revoir les bénéfices</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div style="max-width:300px;">
+            <a class="brand" href="#top" style="font-size:22px;"><span class="dot" aria-hidden="true"></span> AMAVYA</a>
+            <p style="font-size:14.5px;color:var(--ink-mute);margin-top:14px;">L'intelligence artificielle au service d'une relation client plus humaine, plus rapide et plus efficace.</p>
+          </div>
+          <div class="foot-links">
+            <div class="foot-col">
+              <h4>Produit</h4>
+              <a href="#parcours">Parcours client</a>
+              <a href="#priorites">Priorités</a>
+              <a href="#interface">Interface</a>
+              <a href="#benefices">Bénéfices</a>
+            </div>
+            <div class="foot-col">
+              <h4>Entreprise</h4>
+              <a href="#confiance">Confiance</a>
+              <a href="#contact">Démo</a>
+              <a href="#top">Accueil</a>
+            </div>
+            <div class="foot-col">
+              <h4>Contact</h4>
+              <a href="mailto:contact@amavya.ai">contact@amavya.ai</a>
+            </div>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 AMAVYA. Tous droits réservés.</span>
+          <span>Conçu pour les équipes qui placent le client au centre.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===== Three.js immersive scene ===== -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    /* ===========================================================
+       AMAVYA — Immersive 3D scene
+       Pure Three.js (no postprocessing) — additive glow halos,
+       organic + robotic hands, floating CRM cards, particles,
+       camera drift + pointer parallax + scroll-driven travel.
+       =========================================================== */
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.matchMedia('(max-width: 820px)').matches;
+
+    // ---- WebGL availability check ----
+    function webglOK() {
+      try {
+        const c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+      } catch (e) { return false; }
+    }
+
+    let THREE;
+    if (webglOK()) {
+      try {
+        THREE = await import('three');
+        initScene(THREE);
+      } catch (err) {
+        console.warn('Three.js indisponible, fallback statique.', err);
+        document.body.classList.add('no-webgl');
+      }
+    } else {
+      document.body.classList.add('no-webgl');
+    }
+
+    function initScene(THREE) {
+      const canvas = document.getElementById('scene');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 10);
+
+      // ---------- Lights ----------
+      const hemi = new THREE.HemisphereLight(0xffffff, 0xbcd6f2, 1.05);
+      scene.add(hemi);
+
+      const key = new THREE.DirectionalLight(0xffffff, 1.4);
+      key.position.set(4, 6, 7);
+      scene.add(key);
+
+      const rimCyan = new THREE.PointLight(0x16b6e6, 2.2, 40, 1.6);
+      rimCyan.position.set(-5, 2, 4);
+      scene.add(rimCyan);
+
+      const rimBlue = new THREE.PointLight(0x2f6df0, 1.6, 40, 1.6);
+      rimBlue.position.set(5, -2, 3);
+      scene.add(rimBlue);
+
+      // ---------- Glow sprite texture (additive halos) ----------
+      function makeGlowTexture() {
+        const s = 128;
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = s;
+        const ctx = cv.getContext('2d');
+        const g = ctx.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.25, 'rgba(180,235,255,0.85)');
+        g.addColorStop(0.6, 'rgba(90,180,240,0.25)');
+        g.addColorStop(1, 'rgba(90,180,240,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, s, s);
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+      const glowTex = makeGlowTexture();
+      function glowSprite(size, color, opacity) {
+        const mat = new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(size, size, 1);
+        return sp;
+      }
+
+      // ---------- Materials for hands ----------
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf0cdb4, roughness: 0.55, metalness: 0.05 });
+      const robotMat = new THREE.MeshStandardMaterial({ color: 0xdce6f0, roughness: 0.25, metalness: 0.95, envMapIntensity: 1.0 });
+      const jointMat = new THREE.MeshStandardMaterial({ color: 0x16b6e6, emissive: 0x16b6e6, emissiveIntensity: 1.6, roughness: 0.4, metalness: 0.3 });
+
+      // ---------- Build a stylized hand (palm + fingers reaching forward) ----------
+      // Hand points toward +X. Index finger fully extended, others curled.
+      function buildHand(isRobot) {
+        const hand = new THREE.Group();
+        const mat = isRobot ? robotMat : skinMat;
+
+        // Palm: flattened rounded box
+        const palmGeo = new THREE.BoxGeometry(0.95, 1.15, 0.42);
+        const palm = new THREE.Mesh(palmGeo, mat);
+        hand.add(palm);
+
+        // Knuckle ridge for robot
+        if (isRobot) {
+          const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.0, 0.5), jointMat);
+          ridge.position.set(0.45, 0, 0);
+          hand.add(ridge);
+        }
+
+        // A phalange = capsule along +X, with a joint sphere at its base
+        function phalange(parent, length, radius, basePos, curl) {
+          const seg = new THREE.Group();
+          seg.position.copy(basePos);
+          seg.rotation.z = curl;
+          parent.add(seg);
+
+          const cap = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 4, 10), mat);
+          cap.rotation.z = Math.PI / 2; // align capsule (Y) to X
+          cap.position.x = length / 2 + radius;
+          seg.add(cap);
+
+          // glowing joint for robot
+          if (isRobot) {
+            const j = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.95, 12, 12), jointMat);
+            seg.add(j);
+          }
+          // tip group at the end of this phalange (for chaining)
+          const tip = new THREE.Group();
+          tip.position.x = length + radius * 2;
+          seg.add(tip);
+          return tip;
+        }
+
+        // finger = 3 chained phalanges. curls = array of bend angles.
+        function finger(yOffset, scale, curls) {
+          const base = new THREE.Vector3(0.5, yOffset, 0);
+          let parent = hand;
+          let pos = base;
+          const lens = [0.42 * scale, 0.34 * scale, 0.26 * scale];
+          const rad = 0.11 * scale;
+          for (let i = 0; i < 3; i++) {
+            const tip = phalange(parent, lens[i], rad, pos, curls[i]);
+            parent = tip;
+            pos = new THREE.Vector3(0, 0, 0);
+          }
+          return parent; // last tip
+        }
+
+        // Index finger: extended (points to center) -> small curls
+        const indexTip = finger(0.42, 1.05, [0.02, 0.04, 0.05]);
+        // Middle, ring, pinky: progressively curled
+        finger(0.15, 1.0, [0.55, 0.7, 0.6]);
+        finger(-0.12, 0.92, [0.6, 0.8, 0.7]);
+        finger(-0.38, 0.8, [0.65, 0.9, 0.8]);
+        // Thumb: from side, slight angle
+        const thumb = new THREE.Group();
+        thumb.position.set(0.2, 0.55, 0.18);
+        thumb.rotation.z = -0.7;
+        hand.add(thumb);
+        phalange(thumb, 0.32, 0.12 * 1.0, new THREE.Vector3(0,0,0), 0.2);
+
+        hand.userData.indexTip = indexTip;
+        return hand;
+      }
+
+      // ---------- Hero core group ----------
+      const hero = new THREE.Group();
+      scene.add(hero);
+
+      // Human hand on the left, reaching right (+X)
+      const humanHand = buildHand(false);
+      humanHand.position.set(-2.6, -0.3, 0);
+      humanHand.rotation.set(-0.1, 0.25, 0.05);
+      hero.add(humanHand);
+
+      // Robotic hand on the right, reaching left (-X) -> mirror via scale.x = -1
+      const robotHand = buildHand(true);
+      robotHand.scale.x = -1;
+      robotHand.position.set(2.6, 0.3, 0);
+      robotHand.rotation.set(0.1, -0.25, -0.05);
+      hero.add(robotHand);
+
+      // Contact node where index fingertips meet (the "spark")
+      const node = new THREE.Group();
+      node.position.set(0, 0, 0);
+      hero.add(node);
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x9fe6ff, emissiveIntensity: 2.2, roughness: 0.2 })
+      );
+      node.add(core);
+      node.add(glowSprite(2.6, 0xbfeeff, 0.9));
+      node.add(glowSprite(1.2, 0xffffff, 0.95));
+
+      // Energy rings around the node
+      const rings = [];
+      for (let i = 0; i < 3; i++) {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.55 + i * 0.35, 0.012, 8, 80),
+          new THREE.MeshBasicMaterial({ color: 0x16b6e6, transparent: true, opacity: 0.5 - i * 0.12 })
+        );
+        ring.rotation.x = Math.PI / 2.2 + i * 0.2;
+        ring.rotation.y = i * 0.4;
+        node.add(ring);
+        rings.push(ring);
+      }
+
+      // ---------- Floating CRM cards (canvas textures) ----------
+      function makeCardTexture(opts) {
+        const w = 420, h = 260;
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        // glass background
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, 'rgba(255,255,255,0.92)');
+        g.addColorStop(1, 'rgba(230,243,255,0.88)');
+        roundRect(ctx, 0, 0, w, h, 28); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2; ctx.stroke();
+
+        // accent dot
+        const grad = ctx.createLinearGradient(28, 28, 80, 80);
+        grad.addColorStop(0, '#16b6e6'); grad.addColorStop(1, '#2f6df0');
+        ctx.fillStyle = grad;
+        roundRect(ctx, 28, 28, 56, 56, 16); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.textBaseline = 'middle';
+        ctx.fillText(opts.initials, 40, 58);
+
+        // title + subtitle
+        ctx.fillStyle = '#0c2a47'; ctx.font = 'bold 26px Inter, sans-serif';
+        ctx.fillText(opts.title, 100, 46);
+        ctx.fillStyle = '#6883a0'; ctx.font = '18px Inter, sans-serif';
+        ctx.fillText(opts.sub, 100, 74);
+
+        // tag
+        ctx.fillStyle = opts.tagBg;
+        roundRect(ctx, 28, 110, opts.tag.length * 11 + 32, 36, 18); ctx.fill();
+        ctx.fillStyle = opts.tagColor; ctx.font = 'bold 17px Inter, sans-serif';
+        ctx.fillText(opts.tag, 46, 129);
+
+        // progress bar
+        ctx.fillStyle = 'rgba(13,42,71,0.10)';
+        roundRect(ctx, 28, 176, w - 56, 16, 8); ctx.fill();
+        ctx.fillStyle = grad;
+        roundRect(ctx, 28, 176, (w - 56) * opts.pct, 16, 8); ctx.fill();
+
+        ctx.fillStyle = '#6883a0'; ctx.font = '16px Inter, sans-serif';
+        ctx.fillText(opts.metric, 28, 222);
+
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return tex;
+      }
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      const cardDefs = [
+        { initials:'CL', title:'Claire Lemoine', sub:'Offre Pro · score 92', tag:'Prioritaire', tagBg:'rgba(255,107,107,0.18)', tagColor:'#d6483f', pct:0.92, metric:'Probabilité de conversion · 92%', pos:[-4.6, 2.0, -1], rot:0.18 },
+        { initials:'MD', title:'Marc Dubois', sub:'Démo demandée', tag:'À recontacter', tagBg:'rgba(255,176,32,0.20)', tagColor:'#b9760a', pct:0.64, metric:'Dernier échange · il y a 2h', pos:[4.4, 1.6, -1.4], rot:-0.16 },
+        { initials:'SA', title:'Sofia Adam', sub:'Contrat signé', tag:'Client', tagBg:'rgba(34,197,94,0.18)', tagColor:'#168a44', pct:1.0, metric:'Suivi de satisfaction actif', pos:[-3.8, -2.2, -1.6], rot:0.14 },
+        { initials:'TN', title:'Théo Nguyen', sub:'Nouveau lead', tag:'Qualification', tagBg:'rgba(47,109,240,0.16)', tagColor:'#2f6df0', pct:0.4, metric:'Réponse automatique envoyée', pos:[4.0, -2.0, -1.2], rot:-0.2 },
+      ];
+      const cards = [];
+      const cardCount = isMobile ? 2 : cardDefs.length;
+      for (let i = 0; i < cardCount; i++) {
+        const d = cardDefs[i];
+        const tex = makeCardTexture(d);
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.05), mat);
+        card.position.set(...d.pos);
+        card.rotation.y = d.rot;
+        card.userData = { baseY: d.pos[1], phase: i * 1.7, baseRotY: d.rot };
+        hero.add(card);
+        cards.push(card);
+      }
+
+      // ---------- Translucent decorative glass shapes ----------
+      const decoMat = new THREE.MeshPhysicalMaterial({
+        color: 0xcfeaff, roughness: 0.1, metalness: 0,
+        transmission: 0.85, thickness: 1.2, transparent: true, opacity: 0.55,
+        clearcoat: 1, clearcoatRoughness: 0.1, ior: 1.3
+      });
+      const decos = [];
+      if (!isMobile) {
+        const dGeos = [new THREE.IcosahedronGeometry(0.5, 0), new THREE.OctahedronGeometry(0.45, 0), new THREE.DodecahedronGeometry(0.42, 0)];
+        const dPos = [[-5.5, -1.0, 1.5], [5.6, 0.8, 0.8], [-1.5, 3.0, -2]];
+        for (let i = 0; i < 3; i++) {
+          const m = new THREE.Mesh(dGeos[i], decoMat);
+          m.position.set(...dPos[i]);
+          m.userData = { phase: i * 2.1 };
+          hero.add(m);
+          decos.push(m);
+        }
+      }
+
+      // ---------- Light lines (data streams) ----------
+      const lineGroup = new THREE.Group();
+      hero.add(lineGroup);
+      if (!isMobile) {
+        for (let i = 0; i < 5; i++) {
+          const pts = [];
+          const startX = (Math.random() - 0.5) * 10;
+          const startY = (Math.random() - 0.5) * 6;
+          for (let j = 0; j <= 24; j++) {
+            const t = j / 24;
+            pts.push(new THREE.Vector3(
+              startX + Math.sin(t * 6 + i) * 0.6,
+              startY + (t - 0.5) * 5,
+              -2 - Math.cos(t * 4 + i) * 0.8
+            ));
+          }
+          const geo = new THREE.BufferGeometry().setFromPoints(pts);
+          const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x16b6e6, transparent: true, opacity: 0.25 }));
+          lineGroup.add(line);
+        }
+      }
+
+      // ---------- Particles ----------
+      const pCount = prefersReduced ? 250 : (isMobile ? 600 : 1600);
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      const pSpeed = new Float32Array(pCount);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i*3]   = (Math.random() - 0.5) * 26;
+        pPos[i*3+1] = (Math.random() - 0.5) * 18;
+        pPos[i*3+2] = (Math.random() - 0.5) * 14 - 2;
+        pSpeed[i] = 0.15 + Math.random() * 0.5;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({
+        size: isMobile ? 0.05 : 0.045, map: glowTex, color: 0x5bbef0,
+        transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending,
+        depthWrite: false, sizeAttenuation: true
+      });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      // ---------- Interaction state ----------
+      const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+      window.addEventListener('pointermove', (e) => {
+        pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+      }, { passive: true });
+
+      let scrollProg = 0; // 0..1 across the whole page
+      function updateScroll() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        scrollProg = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      }
+      window.addEventListener('scroll', updateScroll, { passive: true });
+      updateScroll();
+
+      // ---------- Resize ----------
+      function onResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+      }
+      window.addEventListener('resize', onResize);
+
+      // ---------- Animation loop ----------
+      const clock = new THREE.Clock();
+      const motion = prefersReduced ? 0 : 1;
+
+      function animate() {
+        const t = clock.getElapsedTime();
+        const dt = Math.min(clock.getDelta(), 0.05);
+
+        // Smooth pointer
+        pointer.x += (pointer.tx - pointer.x) * 0.05;
+        pointer.y += (pointer.ty - pointer.y) * 0.05;
+
+        // Camera: scroll travel + breathing + parallax
+        const camZ = 10 - scrollProg * 2.5;
+        const camY = scrollProg * -1.2 + Math.sin(t * 0.4) * 0.12 * motion;
+        const camX = Math.sin(t * 0.27) * 0.18 * motion + pointer.x * 0.8 * motion;
+        camera.position.x += (camX - camera.position.x) * 0.05;
+        camera.position.y += ((camY + pointer.y * 0.4 * motion) - camera.position.y) * 0.05;
+        camera.position.z += (camZ - camera.position.z) * 0.05;
+        camera.lookAt(0, scrollProg * -0.8, 0);
+
+        // Hero group gentle rotation following pointer + scroll
+        hero.rotation.y = pointer.x * 0.18 * motion + Math.sin(t * 0.2) * 0.04 * motion;
+        hero.rotation.x = pointer.y * 0.1 * motion;
+        hero.position.y = scrollProg * 1.5; // hero stays in view longer as we descend
+
+        // Hands subtle breathing toward the node
+        const breathe = Math.sin(t * 0.9) * 0.04 * motion;
+        humanHand.position.x = -2.6 + breathe;
+        robotHand.position.x = 2.6 - breathe;
+
+        // Node pulse + rings
+        const pulse = 1 + Math.sin(t * 2.2) * 0.12 * motion;
+        core.scale.setScalar(pulse);
+        rings.forEach((r, i) => {
+          r.rotation.z += dt * (0.3 + i * 0.15) * motion;
+          r.rotation.y += dt * 0.2 * motion;
+        });
+
+        // Floating cards
+        cards.forEach((c) => {
+          c.position.y = c.userData.baseY + Math.sin(t * 0.7 + c.userData.phase) * 0.18 * motion;
+          c.rotation.y = c.userData.baseRotY + Math.sin(t * 0.5 + c.userData.phase) * 0.06 * motion;
+          c.rotation.x = Math.sin(t * 0.4 + c.userData.phase) * 0.03 * motion;
+        });
+
+        // Decorative shapes
+        decos.forEach((d) => {
+          d.rotation.x += dt * 0.2 * motion;
+          d.rotation.y += dt * 0.15 * motion;
+          d.position.y += Math.sin(t * 0.6 + d.userData.phase) * 0.002 * motion;
+        });
+
+        // Particles drift upward, wrap around
+        const pa = pGeo.attributes.position.array;
+        for (let i = 0; i < pCount; i++) {
+          pa[i*3+1] += pSpeed[i] * dt * 0.4 * motion;
+          if (pa[i*3+1] > 9) pa[i*3+1] = -9;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+        particles.rotation.y = t * 0.01 * motion;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      // Fade canvas in
+      canvas.style.opacity = '0';
+      canvas.style.transition = 'opacity 1.2s ease';
+      requestAnimationFrame(() => { canvas.style.opacity = '1'; });
+    }
+  </script>
+
+  <!-- ===== UI interactions (no dependency) ===== -->
+  <script>
+    (function () {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Header background on scroll
+      const nav = document.querySelector('header.nav');
+      function onScroll() {
+        if (window.scrollY > 30) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // Mobile menu
+      const toggle = document.getElementById('menuToggle');
+      const links = document.getElementById('navLinks');
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          const open = links.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+          links.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }));
+      }
+
+      // Reveal on scroll
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+        reveals.forEach(r => io.observe(r));
+      } else {
+        reveals.forEach(r => r.classList.add('in'));
+      }
+
+      // Animated counters
+      const counters = document.querySelectorAll('[data-count]');
+      if ('IntersectionObserver' in window) {
+        const cio = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            const el = e.target;
+            const target = parseFloat(el.dataset.count);
+            const suffix = el.dataset.suffix || '';
+            if (reduce) { el.textContent = target + suffix; cio.unobserve(el); return; }
+            const dur = 1400; const start = performance.now();
+            function step(now) {
+              const p = Math.min(1, (now - start) / dur);
+              const eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = Math.round(target * eased) + suffix;
+              if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+            cio.unobserve(el);
+          });
+        }, { threshold: 0.6 });
+        counters.forEach(c => cio.observe(c));
+      }
+
+      // 3D tilt on glass cards (pointer)
+      if (!reduce && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('[data-tilt]').forEach(el => {
+          el.addEventListener('pointermove', (ev) => {
+            const r = el.getBoundingClientRect();
+            const px = (ev.clientX - r.left) / r.width - 0.5;
+            const py = (ev.clientY - r.top) / r.height - 0.5;
+            el.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg) translateY(-4px)`;
+          });
+          el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
